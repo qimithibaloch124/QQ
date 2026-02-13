@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine? 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #ffffff 0%, #ffebee 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 20px;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .envelope {
+            position: relative;
+            width: 350px;
+            height: 220px;
+            background: #dc143c;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            box-shadow: 0 10px 40px rgba(220, 20, 60, 0.4);
+        }
+
+        .envelope-top {
+            position: absolute;
+            width: 100%;
+            height: 50%;
+            background: #b01030;
+            top: 0;
+            border-radius: 10px 10px 0 0;
+            transform-origin: top;
+            transition: transform 0.5s ease;
+            z-index: 3;
+            overflow: hidden;
+        }
+
+        .envelope-top::before {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 175px solid transparent;
+            border-right: 175px solid transparent;
+            border-top: 110px solid #dc143c;
+            top: 0;
+            left: 0;
+        }
+
+        .envelope.open .envelope-top {
+            transform: rotateX(-180deg);
+        }
+
+        .letter {
+            position: absolute;
+            width: 320px;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, 20px);
+            transition: all 0.6s ease 0.3s;
+            z-index: 2;
+            opacity: 0;
+        }
+
+        .envelope.open .letter {
+            transform: translate(-50%, -200px);
+            opacity: 1;
+        }
+
+        .seal {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            background: #ffd700;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.3);
+            z-index: 5;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            border: 3px solid #fff;
+        }
+
+        .envelope.open .seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0);
+        }
+
+        .heart-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            10%, 30% { transform: scale(1.1); }
+            20% { transform: scale(1.05); }
+        }
+
+        .question-text {
+            color: #dc143c;
+            font-size: 20px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 35px;
+            font-size: 16px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .yes-btn {
+            background: #dc143c;
+            color: white;
+        }
+
+        .yes-btn:hover {
+            background: #b01030;
+            transform: scale(1.05);
+        }
+
+        .no-btn {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .no-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .floating-yes {
+            position: fixed;
+            padding: 12px 30px;
+            background: #dc143c;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            animation: float 3s infinite ease-in-out;
+            z-index: 50;
+            box-shadow: 0 5px 15px rgba(220, 20, 60, 0.4);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(5deg); }
+            50% { transform: translateY(0px) rotate(-5deg); }
+            75% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .click-hint {
+            position: absolute;
+            bottom: -50px;
+            width: 100%;
+            text-align: center;
+            color: #dc143c;
+            font-size: 14px;
+            animation: pulse 2s infinite;
+            z-index: 1;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .letter-card {
+            background: #fffaf0;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(220, 20, 60, 0.3);
+            max-height: 80vh;
+            max-width: 600px;
+            overflow-y: auto;
+            text-align: left;
+            border: 3px solid #dc143c;
+            position: relative;
+            z-index: 10;
+        }
+
+        .letter-card h2 {
+            color: #dc143c;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .letter-card p {
+            color: #333;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .letter-card::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .letter-card::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .letter-card::-webkit-scrollbar-thumb {
+            background: #dc143c;
+            border-radius: 10px;
+        }
+
+        .restart-btn {
+            margin-top: 20px;
+            background: #dc143c;
+            color: white;
+            padding: 12px 30px;
+        }
+
+        .restart-btn:hover {
+            background: #b01030;
+        }
+    </style>
+</head>
+<body>
+    <!-- Question 1 Envelope -->
+    <div id="envelope1" class="envelope-wrapper">
+        <div class="envelope" onclick="openEnvelope(1)">
+            <div class="envelope-top"></div>
+            <div class="seal">💕</div>
+            <div class="letter">
+                <div class="heart-icon">❤️</div>
+                <div class="question-text">Will you be my Valentine?</div>
+                <div class="buttons">
+                    <button class="yes-btn" onclick="event.stopPropagation(); answerQuestion1('yes')">Yes</button>
+                    <button class="no-btn" onclick="event.stopPropagation(); answerQuestion1('no')">No</button>
+                </div>
+            </div>
+        </div>
+        <div class="click-hint">Click to open 💌</div>
+    </div>
+
+    <!-- Question 2 Envelope -->
+    <div id="envelope2" class="envelope-wrapper hidden">
+        <div class="envelope" onclick="openEnvelope(2)">
+            <div class="envelope-top"></div>
+            <div class="seal">💖</div>
+            <div class="letter">
+                <div class="heart-icon">💗</div>
+                <div class="question-text">Are you really, really sure?</div>
+                <div class="buttons">
+                    <button class="yes-btn" onclick="event.stopPropagation(); answerQuestion2('yes')">Yes</button>
+                    <button class="no-btn" onclick="event.stopPropagation(); answerQuestion2('no')">No</button>
+                </div>
+            </div>
+        </div>
+        <div class="click-hint">Click to open 💌</div>
+    </div>
+
+    <!-- Question 3 Envelope -->
+    <div id="envelope3" class="envelope-wrapper hidden">
+        <div class="envelope" onclick="openEnvelope(3)">
+            <div class="envelope-top"></div>
+            <div class="seal">💌</div>
+            <div class="letter">
+                <div class="heart-icon">💝</div>
+                <div class="question-text">Do you want to open a letter?</div>
+                <div class="buttons">
+                    <button class="yes-btn" onclick="event.stopPropagation(); openLetter()">Yes</button>
+                    <button class="no-btn" onclick="event.stopPropagation(); answerQuestion3('no')">No</button>
+                </div>
+            </div>
+        </div>
+        <div class="click-hint">Click to open 💌</div>
+    </div>
+
+    <!-- Final Letter -->
+    <div id="finalLetter" class="letter-card hidden">
+        <h2>My love 💕</h2>
+        <p>If the world gathers roses only on the 14th of February, let them. For me, every sunrise carries your name, and every night folds itself around the memory of your voice.</p>
+        
+        <p>My love for you is not a date on a calendar. It does not wait for balloons, nor does it bloom only when the world permits romance.</p>
+        
+        <p>It lives, in Tuesdays, in ordinary Wednesdays, in sleepy Mondays, in every quiet moment when my heart whispers yours.</p>
+        
+        <p>You are not my "Valentine." You are my <em>always</em>.</p>
+        
+        <p>I belong to you the way the moon belongs to the sky, not owned, but perfectly placed. And you belong to me the way poetry belongs to ink, naturally, beautifully, inevitably.</p>
+        
+        <p>And yes… sometimes I act strong and composed, but one message from you and suddenly I am a girl smiling at her phone like it contains the secrets of the universe.</p>
+        
+        <p>If loving you were a crime, I would refuse a lawyer. If loving you were a journey, I would forget the destination.</p>
+        
+        <p>You are mine, not in possession, but in promise. And I am yours, not in chains, but in choice.</p>
+        
+        <p>And between us? A love that does not expire after chocolate melts or flowers dry.</p>
+        
+        <p>Forever is not dramatic when I say it. It is simply honest.</p>
+        
+        <p>Now come here… because even poets would admit that all this beauty still cannot replace one tight hug from you.</p>
+        
+        <p style="text-align: right; margin-top: 30px; font-style: italic;">Always yours QQ 🤍</p>
+        <button class="restart-btn" onclick="restart()">Restart</button>
+    </div>
+
+    <script>
+        let floatingButtons = [];
+        let spawnInterval1 = null;
+        let spawnInterval2 = null;
+        let spawnInterval3 = null;
+
+        function openEnvelope(num) {
+            const envelope = document.querySelector(`#envelope${num} .envelope`);
+            envelope.classList.add('open');
+        }
+
+        function answerQuestion1(answer) {
+            if (answer === 'yes') {
+                clearFloatingButtons();
+                stopSpawning();
+                document.getElementById('envelope1').classList.add('hidden');
+                document.getElementById('envelope2').classList.remove('hidden');
+            } else {
+                for (let i = 0; i < 5; i++) {
+                    createFloatingYes(1);
+                }
+                if (!spawnInterval1) {
+                    spawnInterval1 = setInterval(() => {
+                        for (let i = 0; i < 3; i++) {
+                            createFloatingYes(1);
+                        }
+                    }, 500);
+                }
+            }
+        }
+
+        function answerQuestion2(answer) {
+            if (answer === 'yes') {
+                clearFloatingButtons();
+                stopSpawning();
+                document.getElementById('envelope2').classList.add('hidden');
+                document.getElementById('envelope3').classList.remove('hidden');
+            } else {
+                for (let i = 0; i < 5; i++) {
+                    createFloatingYes(2);
+                }
+                if (!spawnInterval2) {
+                    spawnInterval2 = setInterval(() => {
+                        for (let i = 0; i < 3; i++) {
+                            createFloatingYes(2);
+                        }
+                    }, 500);
+                }
+            }
+        }
+
+        function answerQuestion3(answer) {
+            if (answer === 'no') {
+                for (let i = 0; i < 5; i++) {
+                    createFloatingYes(3);
+                }
+                if (!spawnInterval3) {
+                    spawnInterval3 = setInterval(() => {
+                        for (let i = 0; i < 3; i++) {
+                            createFloatingYes(3);
+                        }
+                    }, 500);
+                }
+            }
+        }
+
+        function openLetter() {
+            clearFloatingButtons();
+            stopSpawning();
+            document.getElementById('envelope3').classList.add('hidden');
+            document.getElementById('finalLetter').classList.remove('hidden');
+        }
+
+        function createFloatingYes(questionNum) {
+            const btn = document.createElement('button');
+            btn.className = 'floating-yes';
+            btn.textContent = 'Yes';
+            
+            btn.style.left = Math.random() * (window.innerWidth - 150) + 'px';
+            btn.style.top = Math.random() * (window.innerHeight - 50) + 'px';
+            btn.style.animationDelay = Math.random() * 2 + 's';
+            
+            if (questionNum === 1) {
+                btn.onclick = () => answerQuestion1('yes');
+            } else if (questionNum === 2) {
+                btn.onclick = () => answerQuestion2('yes');
+            } else if (questionNum === 3) {
+                btn.onclick = () => openLetter();
+            }
+            
+            document.body.appendChild(btn);
+            floatingButtons.push(btn);
+            
+            if (floatingButtons.length > 100) {
+                const oldBtn = floatingButtons.shift();
+                oldBtn.remove();
+            }
+        }
+
+        function clearFloatingButtons() {
+            floatingButtons.forEach(btn => btn.remove());
+            floatingButtons = [];
+        }
+
+        function stopSpawning() {
+            if (spawnInterval1) {
+                clearInterval(spawnInterval1);
+                spawnInterval1 = null;
+            }
+            if (spawnInterval2) {
+                clearInterval(spawnInterval2);
+                spawnInterval2 = null;
+            }
+            if (spawnInterval3) {
+                clearInterval(spawnInterval3);
+                spawnInterval3 = null;
+            }
+        }
+
+        function restart() {
+            clearFloatingButtons();
+            stopSpawning();
+            
+            // Reset all envelopes
+            document.querySelectorAll('.envelope').forEach(env => env.classList.remove('open'));
+            
+            document.getElementById('finalLetter').classList.add('hidden');
+            document.getElementById('envelope3').classList.add('hidden');
+            document.getElementById('envelope2').classList.add('hidden');
+            document.getElementById('envelope1').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
